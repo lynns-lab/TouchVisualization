@@ -43,7 +43,7 @@ Stroke and fill colors, including their opacity, are independent. Changes apply 
 
 ## Documentation
 
-See [DocC](https://lynnswap.github.io/TouchVisualization/documentation/touchvisualization/) for the API reference and behavior details.
+See [DocC](https://lynns-lab.github.io/TouchVisualization/documentation/touchvisualization/) for the API reference and behavior details.
 
 To try touch visualization with standard controls, navigation, and sheets, run the [demo app](Examples/TouchVisualizationDemo).
 
