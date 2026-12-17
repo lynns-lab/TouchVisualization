@@ -3,3 +3,4 @@ self-hosted-runner:
   # https://github.blog/changelog/2026-07-16-xcode-27-runner-image-now-in-public-preview/
   labels:
     - xcode-27
+    - xcode-runnerkit-public
