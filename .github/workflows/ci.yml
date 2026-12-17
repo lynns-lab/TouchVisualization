@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      test-xcode-26:
+        description: Run package and demo checks on GitHub with Xcode 26.6 instead of the Xcode 27.3 VM
+        type: boolean
+        default: false
       test-ios-16:
         description: Install iOS 16.4 and test Objective-C class enumeration
         type: boolean
@@ -67,14 +71,21 @@ jobs:
       - run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
 
   package-tests:
-    name: Build and test on ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26, xcode-27]
-    runs-on: ${{ matrix.runner }}
+    name: Build and test with Xcode ${{ github.event_name == 'workflow_dispatch' && inputs.test-xcode-26 && '26.6' || '27.3' }}
+    if: github.repository_id == '1392416762' && github.repository_owner_id == '350999201'
+    runs-on: >-
+      ${{ github.event_name == 'workflow_dispatch' && inputs.test-xcode-26 &&
+          'macos-26' || 'xcode-runnerkit-public' }}
     timeout-minutes: 30
     steps:
+      - name: Verify Xcode 27.3 in the public VM
+        if: runner.environment == 'self-hosted'
+        run: xcodebuild -version | grep -Fx 'Xcode 27.3'
+
+      - name: Select Xcode 26.6 for the manual compatibility check
+        if: runner.environment == 'github-hosted'
+        run: echo 'DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer' >> "$GITHUB_ENV"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.sha }}
@@ -137,7 +148,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: tests-${{ matrix.runner }}-${{ github.run_attempt }}
+          name: tests-${{ runner.environment }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/build.log
             ${{ runner.temp }}/tests.log
