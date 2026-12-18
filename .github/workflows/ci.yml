@@ -62,7 +62,9 @@ jobs:
 
   script-tests:
     name: Workflow script tests
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{ github.repository_id == '1392416762' && github.repository_owner_id == '350999201' &&
+          'xcode-runnerkit-public' || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
