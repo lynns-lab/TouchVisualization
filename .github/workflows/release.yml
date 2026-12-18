@@ -22,7 +22,9 @@ concurrency:
 jobs:
   prepare:
     name: Verify the release target
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{ github.repository_id == '1392416762' && github.repository_owner_id == '350999201' &&
+          'xcode-runnerkit-public' || 'ubuntu-24.04' }}
     permissions:
       # Draft releases are visible only to tokens with push access.
       contents: write
@@ -34,6 +36,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - &setup-gh
+        name: Install GitHub CLI in the public VM
+        if: runner.environment == 'self-hosted'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip -o gh.zip
+          echo '1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509  gh.zip' | shasum -a 256 --check
+          unzip -q gh.zip 'gh_2.108.0_macOS_arm64/bin/gh'
+          echo "$RUNNER_TEMP/gh_2.108.0_macOS_arm64/bin" >> "$GITHUB_PATH"
       - id: release
         name: Check Draft Release and tag
         env:
@@ -54,13 +66,16 @@ jobs:
   publish:
     name: Publish the validated Draft Release
     needs: [prepare, checks]
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{ github.repository_id == '1392416762' && github.repository_owner_id == '350999201' &&
+          'xcode-runnerkit-public' || 'ubuntu-24.04' }}
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - *setup-gh
       - name: Publish without replacing the release notes
         env:
           GH_TOKEN: ${{ github.token }}
