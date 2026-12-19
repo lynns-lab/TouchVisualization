@@ -60,19 +60,6 @@ jobs:
             '-only-testing:TouchVisualizationTests/TouchVisualizationTests/enumeratingClassesDoesNotRequireObservation()' \
             CODE_SIGNING_ALLOWED=NO
 
-  script-tests:
-    name: Workflow script tests
-    runs-on: >-
-      ${{ github.repository_id == '1392416762' && github.repository_owner_id == '350999201' &&
-          !(github.event_name == 'workflow_dispatch' && inputs.test-xcode-26) &&
-          'xcode-runnerkit-public' || 'ubuntu-24.04' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref || github.sha }}
-          persist-credentials: false
-      - run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
-
   package-tests:
     name: Build and test package and demo
     runs-on: >-
@@ -81,10 +68,6 @@ jobs:
           'xcode-runnerkit-public' || 'xcode-27' }}
     timeout-minutes: 30
     steps:
-      - name: Verify Xcode 27.3 in the public VM
-        if: runner.environment == 'self-hosted'
-        run: xcodebuild -version | grep -Fx 'Xcode 27.3'
-
       - name: Select Xcode 26.6 for the manual compatibility check
         if: github.event_name == 'workflow_dispatch' && inputs.test-xcode-26
         run: echo 'DEVELOPER_DIR=/Applications/Xcode_26.6.app/Contents/Developer' >> "$GITHUB_ENV"
@@ -93,6 +76,15 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
+
+      - name: Workflow script tests
+        id: scripts
+        continue-on-error: true
+        run: python3 -m unittest discover -s .github/scripts/tests -p 'test_*.py'
+
+      - name: Verify Xcode 27.3 in the public VM
+        if: runner.environment == 'self-hosted'
+        run: xcodebuild -version | grep -Fx 'Xcode 27.3'
 
       - name: Show toolchain
         run: |
@@ -162,3 +154,9 @@ jobs:
       - name: Delete the test Simulator
         if: always() && env.SIMULATOR_UDID != ''
         run: xcrun simctl delete "$SIMULATOR_UDID"
+
+      - name: Check workflow script results
+        if: ${{ !cancelled() && steps.scripts.outcome != 'skipped' }}
+        env:
+          SCRIPT_RESULT: ${{ steps.scripts.outcome }}
+        run: test "$SCRIPT_RESULT" = success
