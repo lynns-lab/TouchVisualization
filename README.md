@@ -10,7 +10,7 @@ Display touch indicators across UIKit and SwiftUI screens for demos, presentatio
 
 ## Quick start
 
-Add [TouchVisualization](https://github.com/lynnswap/TouchVisualization) as a Swift package dependency and link the `TouchVisualization` library to your app target. Access the shared visualizer on the main actor. In apps that support iOS 16, guard API calls with `if #available(iOS 17, *)`.
+Add [TouchVisualization](https://github.com/lynns-lab/TouchVisualization) as a Swift package dependency and link the `TouchVisualization` library to your app target. Access the shared visualizer on the main actor. In apps that support iOS 16, guard API calls with `if #available(iOS 17, *)`.
 
 ### Show touch indicators
 
