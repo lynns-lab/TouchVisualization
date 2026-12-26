@@ -34,6 +34,7 @@ jobs:
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath .build/docc \
+            ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             OTHER_DOCC_FLAGS='--warnings-as-errors'
           xcrun docc process-archive transform-for-static-hosting \
