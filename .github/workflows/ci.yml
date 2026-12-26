@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       test-xcode-26:
@@ -58,6 +56,8 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -parallel-testing-enabled NO \
             '-only-testing:TouchVisualizationTests/TouchVisualizationTests/enumeratingClassesDoesNotRequireObservation()' \
+            ARCHS=arm64 \
+            DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGNING_ALLOWED=NO
 
   package-tests:
@@ -109,6 +109,8 @@ jobs:
             -testPlan TouchVisualizationTests \
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 \
+            DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGNING_ALLOWED=NO \
             | tee "$RUNNER_TEMP/build.log"
 
@@ -125,6 +127,8 @@ jobs:
             -parallel-testing-enabled NO \
             -collect-test-diagnostics never \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            ARCHS=arm64 \
+            DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGNING_ALLOWED=NO \
             | tee "$RUNNER_TEMP/tests.log"
 
@@ -136,6 +140,8 @@ jobs:
               -scheme TouchVisualizationDemo \
               -configuration "$configuration" \
               -destination 'generic/platform=iOS Simulator' \
+              ARCHS=arm64 \
+              DEBUG_INFORMATION_FORMAT=dwarf \
               CODE_SIGNING_ALLOWED=NO
           done
 
