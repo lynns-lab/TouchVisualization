@@ -97,28 +97,10 @@ jobs:
       - name: Create an iOS Simulator
         run: python3 .github/scripts/create-simulator.py
 
-      - name: Start the Simulator
-        run: xcrun simctl boot "$SIMULATOR_UDID"
-
-      - name: Build package tests
-        run: |
-          set -e -o pipefail
-          xcodebuild build-for-testing \
-            -workspace TouchVisualization.xcworkspace \
-            -scheme TouchVisualizationTests \
-            -testPlan TouchVisualizationTests \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            ARCHS=arm64 \
-            DEBUG_INFORMATION_FORMAT=dwarf \
-            CODE_SIGNING_ALLOWED=NO \
-            | tee "$RUNNER_TEMP/build.log"
-
       - name: Run package tests
         run: |
           set -e -o pipefail
-          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-          xcodebuild test-without-building \
+          xcodebuild test \
             -workspace TouchVisualization.xcworkspace \
             -scheme TouchVisualizationTests \
             -testPlan TouchVisualizationTests \
@@ -130,7 +112,7 @@ jobs:
             ARCHS=arm64 \
             DEBUG_INFORMATION_FORMAT=dwarf \
             CODE_SIGNING_ALLOWED=NO \
-            | tee "$RUNNER_TEMP/tests.log"
+            2>&1 | tee "$RUNNER_TEMP/tests.log"
 
       - name: Build the example in Debug and Release
         run: |
@@ -151,7 +133,6 @@ jobs:
         with:
           name: tests-${{ runner.environment }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/build.log
             ${{ runner.temp }}/tests.log
             ${{ runner.temp }}/tests.xcresult
           retention-days: 7
