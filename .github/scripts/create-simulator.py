@@ -7,7 +7,11 @@ import subprocess
 
 
 def simctl(*arguments):
-    return subprocess.check_output(["xcrun", "simctl", *arguments], text=True)
+    command = ["xcrun", "simctl", *arguments]
+    if arguments[0] == "create" and os.environ.get("XCODE_RUNNER_SIMULATOR_TEMPLATES"):
+        command = ["/Applications/XcodeHomeRunner.app/Contents/Helpers/xcode-runner",
+                   "pool", "create-simulator", *arguments[1:]]
+    return subprocess.check_output(command, text=True)
 
 
 runtimes = json.loads(simctl("list", "runtimes", "--json"))["runtimes"]
